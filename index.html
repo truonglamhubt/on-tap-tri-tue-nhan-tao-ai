@@ -710,14 +710,6 @@
             <div class="label">Tổng số câu hỏi</div>
             <div class="val" id="statTotal">0</div>
           </div>
-          <div class="stat-box">
-            <div class="label">Nhóm A (Nền tảng &amp; Hybrid)</div>
-            <div class="val" id="statGroupA">0</div>
-          </div>
-          <div class="stat-box green">
-            <div class="label">Nhóm B &amp; C (Hợp đồng &amp; Ứng dụng)</div>
-            <div class="val" id="statGroupBC">0</div>
-          </div>
           <div class="stat-box green">
             <div class="label">Câu làm sai đã lưu</div>
             <div class="val" id="statWrong">0</div>
@@ -743,7 +735,7 @@
           <div class="control-group">
             <label for="chapterSelect"><strong>Phạm vi:</strong></label>
             <select id="chapterSelect">
-              <option value="all">Tất cả câu hỏi</option>
+              <option value="all">Toàn bộ ngân hàng câu hỏi</option>
               <option value="wrong">Chỉ các câu đã làm sai</option>
             </select>
           </div>
@@ -859,8 +851,8 @@
           <h2 style="color:var(--blue-primary);">Ngân hàng câu hỏi &amp; Giải thích</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <input type="text" id="studySearch" class="search-box" placeholder="Tìm từ khóa câu hỏi..." oninput="renderStudy()" />
-            <select id="studyChapter" onchange="renderStudy()">
-              <option value="all">Tất cả phạm vi</option>
+            <select id="studyChapter" class="hidden" onchange="renderStudy()">
+              <option value="all">Tất cả</option>
             </select>
             <label style="display:flex; align-items:center; gap:6px; font-size:0.88rem; font-weight:600;">
               <input type="checkbox" id="lockExplanationsToggle" checked onchange="renderStudy()" /> Khóa giải thích &amp; ảnh
@@ -1163,33 +1155,16 @@
     }
 
     function populateScopeDropdowns() {
-      const scopes = [...new Set(BANK_QUESTIONS.map(q => q.chapter).filter(Boolean))];
       const homeSel = document.getElementById("chapterSelect");
-      const studySel = document.getElementById("studyChapter");
-
       if (homeSel) {
-        homeSel.innerHTML = `<option value="all">Tất cả (${BANK_QUESTIONS.length} câu)</option>`;
-        scopes.forEach(sc => {
-          const cnt = BANK_QUESTIONS.filter(q => q.chapter === sc).length;
-          const opt = document.createElement("option");
-          opt.value = sc;
-          opt.textContent = `${getScopeLabel(sc)} (${cnt} câu)`;
-          homeSel.appendChild(opt);
-        });
-        const wOpt = document.createElement("option");
-        wOpt.value = "wrong";
-        wOpt.textContent = "Chỉ các câu đã làm sai";
-        homeSel.appendChild(wOpt);
+        homeSel.innerHTML = `
+          <option value="all">Toàn bộ ngân hàng (${BANK_QUESTIONS.length} câu)</option>
+          <option value="wrong">Chỉ các câu đã làm sai</option>
+        `;
       }
-
+      const studySel = document.getElementById("studyChapter");
       if (studySel) {
-        studySel.innerHTML = `<option value="all">Tất cả phạm vi (${BANK_QUESTIONS.length} câu)</option>`;
-        scopes.forEach(sc => {
-          const opt = document.createElement("option");
-          opt.value = sc;
-          opt.textContent = getScopeLabel(sc);
-          studySel.appendChild(opt);
-        });
+        studySel.innerHTML = `<option value="all">Tất cả</option>`;
       }
     }
 
@@ -1197,17 +1172,6 @@
       const total = BANK_QUESTIONS.length;
       document.getElementById("statTotal").textContent = total;
       document.getElementById("statWrong").textContent = getWrongIds().length;
-
-      const scopes = [...new Set(BANK_QUESTIONS.map(q => q.chapter).filter(Boolean))];
-      if (scopes.length >= 2) {
-        const firstScope = scopes[0];
-        const restScopes = scopes.slice(1);
-        document.getElementById("statGroupA").textContent = BANK_QUESTIONS.filter(q => q.chapter === firstScope).length;
-        document.getElementById("statGroupBC").textContent = BANK_QUESTIONS.filter(q => restScopes.includes(q.chapter)).length;
-      } else {
-        document.getElementById("statGroupA").textContent = total;
-        document.getElementById("statGroupBC").textContent = 0;
-      }
 
       const titleEl = document.getElementById("homeMainTitle");
       if (titleEl) {
@@ -1328,7 +1292,7 @@
       const q = state.list[state.index];
       const total = state.list.length;
       document.getElementById("qCounter").textContent = `Câu ${state.index + 1} / ${total}`;
-      document.getElementById("qChapterTag").textContent = `${getScopeLabel(q.chapter)} • Câu #${q.source_number || q.id}`;
+      document.getElementById("qChapterTag").textContent = `Câu #${q.source_number || q.id}`;
       document.getElementById("qText").textContent = q.question;
       document.getElementById("progressFill").style.width = `${((state.index + 1) / total) * 100}%`;
 
